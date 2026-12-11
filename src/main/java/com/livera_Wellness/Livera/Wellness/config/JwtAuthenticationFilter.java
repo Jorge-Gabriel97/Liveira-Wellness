@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.lang.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -19,6 +20,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -39,7 +41,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         final String jwt = authHeader.substring(7);
-        if (jwtService.isTokenValid(jwt) && SecurityContextHolder.getContext().getAuthentication() == null) {
+        if (!jwtService.isTokenValid(jwt)) {
+            log.warn("JWT inválido ou expirado na requisição: {} {}", request.getMethod(), request.getRequestURI());
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        if (SecurityContextHolder.getContext().getAuthentication() == null) {
             Claims claims = jwtService.extractAllClaims(jwt);
             String email = claims.getSubject();
             String role = claims.get("role", String.class);
@@ -47,9 +55,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String subStatus = claims.get("subStatus", String.class);
 
             List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-            authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
-            authorities.add(new SimpleGrantedAuthority("PLAN_" + plan));
-            authorities.add(new SimpleGrantedAuthority("STATUS_" + subStatus));
+            if (role != null) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+            }
+            if (plan != null) {
+                authorities.add(new SimpleGrantedAuthority("PLAN_" + plan));
+            }
+            if (subStatus != null) {
+                authorities.add(new SimpleGrantedAuthority("STATUS_" + subStatus));
+            }
 
             UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                     email,

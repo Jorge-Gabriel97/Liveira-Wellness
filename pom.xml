@@ -23,7 +23,6 @@
 		<springdoc.version>3.2.1</springdoc.version>
 	</properties>
 
-
 	<dependencies>
 		<!-- Núcleo Web, Segurança e Validação -->
 		<dependency>
@@ -141,12 +140,6 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>software.amazon.awssdk</groupId>
-			<artifactId>s3</artifactId>
-			<version>2.31.12</version>
-		</dependency>
-
 	</dependencies>
 
 	<build>

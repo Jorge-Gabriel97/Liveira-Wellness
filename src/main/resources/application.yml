@@ -60,5 +60,8 @@ livera:
     level:
       org.springframework.security: DEBUG
       com.livera_Wellness.Livera.Wellness: DEBUG
+  app:
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
 
 

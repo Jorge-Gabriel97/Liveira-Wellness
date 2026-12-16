@@ -64,17 +64,23 @@ API RESTful desenvolvida em **Java 17** e **Spring Boot** para gerenciamento com
 ## 📂 Estrutura do Projeto
 
 ```text
-src/main/java/com/livera_Wellness/Livera/Wellness/
-├── config/          # Configurações de Security, JWT Filter, CORS, OpenAPI, S3 Storage e Timezone
-├── controller/      # Controladores REST (Auth, User, Subscription, Consultation, MemberPortal, Admin)
-├── domain/          # Entidades JPA, Enums e modelos de domínio
-├── dto/             # Objetos de transferência de dados (Request/Response records & classes)
-├── exception/       # Exceções customizadas e GlobalExceptionHandler (RFC 7807)
-├── repository/      # Interfaces Spring Data JPA
-└── service/         # Regras de negócio, geração de JWT e integração com Object Storage S3
-src/main/resources/
-├── db/migration/    # Scripts SQL versionados do Flyway
-└── application.yml  # Configurações de banco, segurança, JWT e storage
+Livera-Wellness/
+├── src/main/java/com/livera_Wellness/Livera/Wellness/
+│   ├── config/          # Configurações de Security, JWT Filter, CORS, OpenAPI, S3 Storage e Timezone
+│   ├── controller/      # Controladores REST (Auth, User, Subscription, Consultation, Member, Admin)
+│   ├── domain/          # Entidades JPA, Enums e modelos de domínio
+│   ├── dto/             # Objetos de transferência de dados (Request/Response records & classes)
+│   ├── exception/       # Exceções customizadas e GlobalExceptionHandler (RFC 7807)
+│   ├── repository/      # Interfaces Spring Data JPA
+│   └── service/         # Regras de negócio, geração de JWT e integração com Object Storage S3
+├── src/main/resources/
+│   ├── db/migration/    # Scripts SQL versionados do Flyway
+│   └── application.yml  # Configurações de banco, segurança, JWT e storage
+└── frontend/
+    └── src/
+        ├── components/  # Componentes reutilizáveis (ex.: member/ProgressPhotosSection.tsx)
+        ├── pages/       # Páginas públicas, Portal do Membro e Painel Administrativo
+        └── services/    # Clientes HTTP (api.ts, adminService.ts, etc.)
 ```
 
 ---
@@ -83,6 +89,7 @@ src/main/resources/
 
 Certifique-se de ter instalados em seu ambiente:
 - **Java JDK 17+**
+- **Node.js 20+** e **npm**
 - **Maven 3.9+** (ou utilize o wrapper `./mvnw`)
 - **PostgreSQL 16+** rodando na porta `5432` com o banco `livera_wellness` criado
 - **MinIO ou RustFS** rodando na porta `9000` com o bucket privado configurado (ex.: `livera-private-media`)
@@ -114,28 +121,38 @@ livera:
 
 ## ▶️ Executando a Aplicação
 
+### 1. Clonar o repositório
 ```bash
-# Clonar o repositório
 git clone [https://github.com/Jorge-Gabriel97/Livera-Wellness.git](https://github.com/Jorge-Gabriel97/Livera-Wellness.git)
 cd Livera-Wellness
+```
 
-# Compilar e executar via Maven Wrapper
+### 2. Iniciar o Backend (Spring Boot)
+No Linux/macOS:
+```bash
 ./mvnw spring-boot:run
 ```
 
 No Windows PowerShell:
-
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
+A API iniciará por padrão em `http://localhost:8081` e aplicará automaticamente as migrações do Flyway.
 
-A API iniciará por padrão em `http://localhost:8081`. As migrações do Flyway serão aplicadas automaticamente na inicialização.
+### 3. Iniciar o Frontend (React + Vite)
+Em outro terminal:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+O frontend ficará disponível por padrão em `http://localhost:5173`.
 
 ---
 
 ## 📖 Documentação da API (Swagger)
 
-Com a aplicação em execução, acesse a interface interativa do Swagger UI:
+Com o backend em execução, acesse a interface interativa do Swagger UI:
 
 - **Swagger UI:** `http://localhost:8081/swagger-ui.html`
 - **OpenAPI JSON:** `http://localhost:8081/v3/api-docs`
@@ -156,8 +173,9 @@ Para testar rotas protegidas no Swagger, autentique-se em `POST /api/v1/auth/log
 | `POST` | `/api/v1/consultations/book` | Autenticado | Agenda consulta inicial em slot disponível |
 | `POST` | `/api/v1/member/subscriptions/{id}/checkins` | Membro Ativo | Registra check-in semanal de evolução |
 | `GET` | `/api/v1/member/subscriptions/{id}/checkins` | Membro Ativo | Lista histórico de check-ins da assinatura |
-| `POST` | `/api/v1/member/subscriptions/{id}/media` | Membro Ativo | Faz upload privado (PDF/JPG/PNG/WEBP) |
-| `GET` | `/api/v1/member/subscriptions/{id}/media` | Membro Ativo | Lista mídias com URLs pré-assinadas (15 min) |
+| `POST` | `/api/v1/subscriptions/{id}/media` | Membro Ativo / Admin | Faz upload privado (PDF/JPEG/PNG/WEBP) |
+| `GET` | `/api/v1/subscriptions/{id}/media` | Membro Ativo / Admin | Lista mídias com URLs pré-assinadas (15 min) |
+| `GET` | `/api/v1/admin/checkins` | `ROLE_ADMIN` | Lista check-ins semanais para avaliação clínica |
 | `PATCH` | `/api/v1/admin/checkins/{checkinId}/feedback` | `ROLE_ADMIN` | Adiciona feedback clínico ao check-in |
 
 ---

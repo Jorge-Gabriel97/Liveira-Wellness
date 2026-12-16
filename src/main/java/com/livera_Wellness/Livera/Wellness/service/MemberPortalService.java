@@ -61,7 +61,7 @@ public class MemberPortalService {
         if (!isAdmin) {
             getOwnedSubscription(subscriptionId, user);
         }
-        return checkinRepository.findAllBySubscriptionIdOrderByWeekNumberDesc(subscriptionId)
+        return checkinRepository.findAllBySubscriptionIdOrderByWeekNumberAsc(subscriptionId)
                 .stream()
                 .map(WeeklyCheckinResponse::from)
                 .toList();
@@ -135,7 +135,6 @@ public class MemberPortalService {
         return userRepository.findByEmailIgnoreCaseAndDeletedAtIsNull(email)
                 .orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
     }
-
 
     private Subscription getOwnedSubscription(UUID subscriptionId, User user) {
         Subscription sub = subscriptionRepository.findById(subscriptionId)

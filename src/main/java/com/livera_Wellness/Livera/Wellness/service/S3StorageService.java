@@ -26,15 +26,18 @@ public class S3StorageService {
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
     private final String bucketName;
+    private final Duration presignedDuration;
 
     public S3StorageService(
             @Value("${livera.storage.endpoint}") String endpoint,
             @Value("${livera.storage.region}") String region,
             @Value("${livera.storage.bucket}") String bucketName,
             @Value("${livera.storage.access-key}") String accessKey,
-            @Value("${livera.storage.secret-key}") String secretKey
+            @Value("${livera.storage.secret-key}") String secretKey,
+            @Value("${livera.storage.presigned-duration:15m}") Duration presignedDuration
     ) {
         this.bucketName = bucketName;
+        this.presignedDuration = presignedDuration;
         var credentials = StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKey, secretKey));
         var s3Config = S3Configuration.builder().pathStyleAccessEnabled(true).build();
 
@@ -90,7 +93,7 @@ public class S3StorageService {
                 .build();
 
         var presignRequest = GetObjectPresignRequest.builder()
-                .signatureDuration(Duration.ofMinutes(15))
+                .signatureDuration(presignedDuration)
                 .getObjectRequest(getObjectRequest)
                 .build();
 

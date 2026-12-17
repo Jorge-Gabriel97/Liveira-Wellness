@@ -1,7 +1,43 @@
 ﻿@import "tailwindcss";
 
+@theme {
+  --color-livera-obsidian: #0a0f12;
+  --color-livera-surface: #0f171c;
+  --color-livera-card: #131e24;
+  --color-livera-emerald: #10b981;
+  --color-livera-teal: #14b8a6;
+  --color-livera-frost: #f8fafc;
+}
+
 @layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--color-livera-obsidian);
+    color: var(--color-livera-frost);
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply antialiased selection:bg-emerald-500/30 selection:text-emerald-100;
+  }
+
+  /* Barra de rolagem discreta para combinar com o tema escuro */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #0a0f12;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #1e2d35;
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #14b8a6;
   }
 }

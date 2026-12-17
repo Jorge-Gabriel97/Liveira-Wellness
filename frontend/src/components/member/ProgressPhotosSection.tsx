@@ -1,6 +1,6 @@
-import { useEffect, useState, type ChangeEvent } from 'react';
-import { Camera, ExternalLink, FileText, Loader2, Upload } from 'lucide-react';
-import { api } from '../../services/api';
+import {useEffect, useState, type ChangeEvent} from 'react';
+import {Camera, ExternalLink, FileText, Loader2, Upload} from 'lucide-react';
+import {api} from '../../services/api';
 
 export interface PrivateMediaItem {
     id: string;
@@ -17,6 +17,9 @@ interface ProgressPhotosSectionProps {
     subscriptionId?: string | null;
     canUpload?: boolean;
 }
+
+const CONTROL_CLASS =
+    'w-full rounded-lg border border-teal-500/20 bg-[#0A0F12]/90 px-2.5 py-1.5 text-xs text-[#F8FAFC] placeholder-slate-500 transition-colors focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20';
 
 export function ProgressPhotosSection({
                                           subscriptionId,
@@ -38,7 +41,7 @@ export function ProgressPhotosSection({
         setFeedback(null);
         try {
             const response = await api.get<PrivateMediaItem[]>(
-                `/api/v1/subscriptions/${subId}/media`
+                `/subscriptions/${subId}/media`
             );
             setItems(response.data);
         } catch {
@@ -78,7 +81,7 @@ export function ProgressPhotosSection({
             }
 
             await api.post(`/api/v1/subscriptions/${subscriptionId}/media`, formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
+                headers: {'Content-Type': 'multipart/form-data'},
             });
 
             setSelectedFile(null);
@@ -103,157 +106,165 @@ export function ProgressPhotosSection({
     }
 
     return (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
-        <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-        <Camera className="h-4 w-4 text-emerald-600" />
-        <h4 className="text-sm font-bold text-slate-900">
-            Fotos de Evolução e Documentos
-    </h4>
-    </div>
-    <span className="text-xs text-slate-500">
-        {items.length} {items.length === 1 ? 'arquivo' : 'arquivos'}
-    </span>
-    </div>
-
-    {feedback && (
-        <div
-            className={`rounded-lg border px-3 py-2 text-xs ${
-            feedback.type === 'success'
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-                : 'border-rose-200 bg-rose-50 text-rose-700'
-        }`}
-    >
-        {feedback.message}
-        </div>
-    )}
-
-    {canUpload && (
-        <div className="space-y-3 rounded-lg border border-slate-200 bg-white p-3">
-        <div className="grid gap-2 sm:grid-cols-2">
-        <div>
-            <label className="mb-1 block text-xs font-medium text-slate-700">
-            Categoria
-            </label>
-            <select
-        value={category}
-        onChange={(e) => setCategory(e.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
-        >
-        <option value="PROGRESS_PHOTO">Foto de Evolução</option>
-    <option value="EXAM_DOCUMENT">Exame / Documento</option>
-        <option value="OTHER">Outro</option>
-    </select>
-    </div>
-
-    <div>
-    <label className="mb-1 block text-xs font-medium text-slate-700">
-        Arquivo (PDF, JPEG, PNG, WEBP)
-        </label>
-        <input
-        type="file"
-        accept=".pdf,image/jpeg,image/png,image/webp"
-        onChange={handleFileChange}
-        className="w-full text-xs text-slate-600 file:mr-2 file:rounded-md file:border-0 file:bg-emerald-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
-        />
-        </div>
-        </div>
-
-        <div>
-        <label className="mb-1 block text-xs font-medium text-slate-700">
-            Observação (opcional)
-            </label>
-            <input
-        type="text"
-        maxLength={255}
-        placeholder="Ex.: Foto frente/lado da Semana 4 ou exame recente"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
-            />
+        <div className="space-y-4 rounded-2xl border border-teal-500/15 bg-[#131E24] p-5">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                    <Camera className="h-4 w-4 text-emerald-400"/>
+                    <h4 className="text-sm font-bold text-[#F8FAFC]">
+                        Fotos de Evolução e Documentos
+                    </h4>
+                </div>
+                <span
+                    className="rounded-full border border-teal-500/20 bg-[#0F171C] px-2.5 py-0.5 text-xs text-slate-300">
+                    {items.length} {items.length === 1 ? 'arquivo' : 'arquivos'}
+                </span>
             </div>
 
-            <button
-        type="button"
-        disabled={!selectedFile || uploading}
-        onClick={handleUpload}
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
-            >
-            {uploading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                    <Upload className="h-3.5 w-3.5" />
-                )}
-        {uploading ? 'Enviando...' : 'Enviar Arquivo'}
-        </button>
-        </div>
-    )}
+            {feedback && (
+                <div
+                    className={`rounded-lg border px-3 py-2 text-xs ${
+                        feedback.type === 'success'
+                            ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-200'
+                            : 'border-rose-500/30 bg-rose-500/15 text-rose-200'
+                    }`}
+                >
+                    {feedback.message}
+                </div>
+            )}
 
-    {loading ? (
-        <div className="flex items-center gap-2 py-3 text-xs text-slate-500">
-        <Loader2 className="h-4 w-4 animate-spin" />
-            Carregando arquivos...
-        </div>
-    ) : items.length === 0 ? (
-        <p className="py-2 text-xs text-slate-500">
-            Nenhuma foto ou documento anexado até o momento.
-    </p>
-    ) : (
-        <div className="grid gap-3 sm:grid-cols-2">
-            {items.map((media) => {
-                    const isImage = media.contentType.startsWith('image/');
-                    return (
-                        <div
-                            key={media.id}
-                    className="overflow-hidden rounded-lg border border-slate-200 bg-white"
-                        >
-                        {isImage ? (
+            {canUpload && (
+                <div className="space-y-3 rounded-xl border border-teal-500/15 bg-[#0F171C] p-3.5">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-300">
+                                Categoria
+                            </label>
+                            <select
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                                className={CONTROL_CLASS}
+                            >
+                                <option value="PROGRESS_PHOTO" className="bg-[#0F171C] text-[#F8FAFC]">
+                                    Foto de Evolução
+                                </option>
+                                <option value="EXAM_DOCUMENT" className="bg-[#0F171C] text-[#F8FAFC]">
+                                    Exame / Documento
+                                </option>
+                                <option value="OTHER" className="bg-[#0F171C] text-[#F8FAFC]">
+                                    Outro
+                                </option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="mb-1 block text-xs font-medium text-slate-300">
+                                Arquivo (PDF, JPEG, PNG, WEBP)
+                            </label>
+                            <input
+                                type="file"
+                                accept=".pdf,image/jpeg,image/png,image/webp"
+                                onChange={handleFileChange}
+                                className="w-full text-xs text-slate-400 file:mr-2.5 file:rounded-lg file:border file:border-emerald-500/30 file:bg-emerald-500/15 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-emerald-300 hover:file:bg-emerald-500/25"
+                            />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label className="mb-1 block text-xs font-medium text-slate-300">
+                            Observação (opcional)
+                        </label>
+                        <input
+                            type="text"
+                            maxLength={255}
+                            placeholder="Ex.: Foto frente/lado da Semana 4 ou exame recente"
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            className={CONTROL_CLASS}
+                        />
+                    </div>
+
+                    <button
+                        type="button"
+                        disabled={!selectedFile || uploading}
+                        onClick={handleUpload}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
+                    >
+                        {uploading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin"/>
+                        ) : (
+                            <Upload className="h-3.5 w-3.5"/>
+                        )}
+                        {uploading ? 'Enviando...' : 'Enviar Arquivo'}
+                    </button>
+                </div>
+            )}
+
+            {loading ? (
+                <div className="flex items-center gap-2 py-3 text-xs text-slate-400">
+                    <Loader2 className="h-4 w-4 animate-spin text-emerald-400"/>
+                    Carregando arquivos...
+                </div>
+            ) : items.length === 0 ? (
+                <p className="py-2 text-xs text-slate-400">
+                    Nenhuma foto ou documento anexado até o momento.
+                </p>
+            ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                    {items.map((media) => {
+                        const isImage = media.contentType.startsWith('image/');
+                        return (
+                            <div
+                                key={media.id}
+                                className="overflow-hidden rounded-xl border border-teal-500/15 bg-[#0F171C]"
+                            >
+                                {isImage ? (
                                     <a
                                         href={media.downloadUrl}
-                                target="_blank"
-                            rel="noreferrer"
-                            className="block h-36 w-full overflow-hidden bg-slate-100"
-                            >
-                            <img
-                                src={media.downloadUrl}
-                            alt={media.description || media.originalFilename}
-                            className="h-full w-full object-cover"
-                                />
-                                </a>
-                ) : (
-                        <div className="flex h-24 items-center justify-center bg-slate-100 text-slate-500">
-                        <FileText className="h-8 w-8" />
-                            </div>
-                    )}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="block h-36 w-full overflow-hidden bg-[#0A0F12]"
+                                    >
+                                        <img
+                                            src={media.downloadUrl}
+                                            alt={media.description || media.originalFilename}
+                                            className="h-full w-full object-cover transition-transform duration-200 hover:scale-[1.02]"
+                                        />
+                                    </a>
+                                ) : (
+                                    <div className="flex h-24 items-center justify-center bg-[#0A0F12] text-teal-400">
+                                        <FileText className="h-8 w-8"/>
+                                    </div>
+                                )}
 
-                    <div className="space-y-1 p-2.5 text-xs">
-                    <p className="truncate font-semibold text-slate-900">
-                        {media.originalFilename}
-                        </p>
-                    {media.description && (
-                        <p className="line-clamp-2 text-slate-600">
-                            {media.description}
-                            </p>
-                    )}
-                    <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">
-                        <span>
-                            {new Date(media.createdAt).toLocaleDateString('pt-BR')}
-                        </span>
-                        <a
-                    href={media.downloadUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline"
-                        >
-                        Abrir <ExternalLink className="h-3 w-3" />
-                        </a>
-                        </div>
-                        </div>
-                        </div>
-                );
-                })}
-            </div>
-    )}
-    </div>
-);
+                                <div className="space-y-1 p-3 text-xs">
+                                    <p className="truncate font-semibold text-[#F8FAFC]">
+                                        {media.originalFilename}
+                                    </p>
+                                    {media.description && (
+                                        <p className="line-clamp-2 text-slate-400">
+                                            {media.description}
+                                        </p>
+                                    )}
+                                    <div
+                                        className="flex items-center justify-between pt-1.5 text-[11px] text-slate-400">
+                                        <span>
+                                            {new Date(media.createdAt).toLocaleDateString('pt-BR')}
+                                        </span>
+                                        <a
+                                            href={media.downloadUrl}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1 font-medium text-emerald-400 hover:text-emerald-300 hover:underline"
+                                        >
+                                            Abrir <ExternalLink className="h-3 w-3"/>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
+        </div>
+    );
 }
